@@ -157,7 +157,8 @@ Use a card interface that is suitable for 3.3 V logic.
 
 ```
 ESP8266-Offline-MP3-Player/
-├── MP3_player.ino
+├── MP3_player_firmware  
+    └── MP3_player.ino
 ├── README.md
 ├── LICENSE
 └── docs/
