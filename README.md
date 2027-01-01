@@ -1,10 +1,10 @@
 # ESP8266 Offline MP3 Player 🎵
 
-This is my ESP8266-based offline MP3 player project. I made it using a NodeMCU ESP8266, a microSD card socket, an audio amplifier, and physical buttons.
+This is an offline MP3 player I built around a NodeMCU ESP8266, a microSD card socket, an audio amplifier, and physical buttons.
 
-One thing I wanted was to use a **bare SD-card socket**, wired directly to the ESP8266, instead of depending on a ready-made SD-card module. I also added a **web remote**, so I can control the player from my phone using a browser.
+I wanted to keep the hardware simple, so I used a **bare SD-card socket wired directly to the ESP8266** instead of a ready-made SD-card module. I also added a **browser-based web remote** for controlling playback from a phone or computer.
 
-The ESP8266 creates its own Wi-Fi network for the remote. It does not need internet or a Wi-Fi router.
+The ESP8266 creates its own Wi-Fi network for the remote, so no internet connection or Wi-Fi router is needed.
 
 ## ✨ Features
 
@@ -15,7 +15,7 @@ The ESP8266 creates its own Wi-Fi network for the remote. It does not need inter
 - Web controls for playback, track selection, seeking, and volume.
 - Shuffle and repeat modes.
 - Upload MP3 files through the web page.
-- Shows SD-card information and lets me recheck the card.
+- Shows SD-card information and includes an option to recheck the card.
 - Battery level indication using multiple ADC samples and software filtering.
 - Shows an indication when the battery input appears to be disconnected.
 - **Battery charging detection is not available:** the player estimates battery voltage/level only. It cannot tell whether the battery is currently charging or not.
@@ -78,7 +78,7 @@ The SD card uses SPI:
 | D6 | MISO |
 | D7 | MOSI |
 
-Connect the socket's power and ground correctly too. I am using a **bare socket**, so check its actual pinout before connecting anything. The socket does not automatically provide level shifting or power regulation.
+Connect the socket's power and ground correctly too. This project uses a **bare socket**, so check the exact socket pinout before wiring it. A bare socket does not automatically provide level shifting or power regulation.
 
 ### Audio
 
@@ -114,7 +114,7 @@ This is only an approximate battery indication, not a precision battery gauge.
 
 ## 🧰 Arduino IDE setup
 
-These are the settings I recommend starting with for the NodeMCU ESP8266 board used in this project.
+These are the Arduino IDE settings used for the NodeMCU ESP8266 in this project.
 
 1. Install the **ESP8266 board package** in Arduino IDE.
 2. Select **Tools → Board → ESP8266 Boards → NodeMCU 1.0 (ESP-12E Module)**.
@@ -171,7 +171,7 @@ ESP8266-Offline-MP3-Player/
 - Battery charging detection is not implemented.
 - Be careful with the ESP8266 boot pins when using the physical buttons.
 - Check your amplifier's input requirements before connecting the audio signal.
-- This is a personal hobby electronics project. Your board or components may need slightly different wiring or settings.
+- This is a personal hobby electronics project. Different ESP8266 boards or components may require slightly different wiring or settings.
 
 ## 📜 License
 
