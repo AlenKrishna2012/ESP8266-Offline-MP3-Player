@@ -16,7 +16,9 @@ The ESP8266 creates its own Wi-Fi network for the remote. It does not need inter
 - Shuffle and repeat modes.
 - Upload MP3 files through the web page.
 - Shows SD-card information and lets me recheck the card.
-- Battery level indication with filtering and a disconnected indication.
+- Battery level indication using multiple ADC samples and software filtering.
+- Shows an indication when the battery input appears to be disconnected.
+- **Battery charging detection is not available:** the player estimates battery voltage/level only. It cannot tell whether the battery is currently charging or not.
 - Wi-Fi is off when the player starts, to avoid keeping the access point running when it is not needed.
 
 ## 🌐 Using the web remote
@@ -102,11 +104,13 @@ More wiring details are in [docs/wiring.md](docs/wiring.md).
 
 ## 🔋 Battery monitoring
 
-The battery reading is taken through A0 and filtered in software to make the displayed value more stable. The page can also indicate when the battery input appears to be disconnected.
+The battery reading is taken through A0. The firmware takes multiple ADC samples, removes the highest and lowest readings, averages the remaining samples, and applies software smoothing to make the displayed value more stable. The page can also indicate when the battery input appears to be disconnected.
+
+**Charging status is not checked.** There is no charging-detection circuit or charging-state measurement in this project, so the display cannot report whether the battery is charging, fully charged, or discharging. It only estimates the battery voltage/level from the A0 reading.
 
 The voltage conversion needs to be calibrated for the exact NodeMCU board and divider being used. **Do not connect a battery directly to A0 without checking the board's input range and using a suitable voltage divider.** Check the voltage with a multimeter before relying on the reading.
 
-This is only an approximate battery indication. It is not a charging detector or a precision battery gauge.
+This is only an approximate battery indication, not a precision battery gauge.
 
 ## 💾 Preparing the SD card
 
@@ -141,6 +145,7 @@ ESP8266-Offline-MP3-Player/
 
 - Check the pinout of your own SD socket before wiring it.
 - Check the A0 input range and calibrate the battery reading for your board.
+- Battery charging detection is not implemented.
 - Be careful with the ESP8266 boot pins when using the physical buttons.
 - Check your amplifier's input requirements before connecting the audio signal.
 - This is a personal hobby electronics project. Your board or components may need slightly different wiring or settings.
