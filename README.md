@@ -104,13 +104,45 @@ More wiring details are in [docs/wiring.md](docs/wiring.md).
 
 ## 🔋 Battery monitoring
 
-The battery reading is taken through A0. The firmware takes multiple ADC samples, removes the highest and lowest readings, averages the remaining samples, and applies software smoothing to make the displayed value more stable. The page can also indicate when the battery input appears to be disconnected.
+The battery reading is taken through A0. The firmware takes 40 ADC samples, one every 50 ms. It sorts the samples, removes the four highest and four lowest readings, averages the remaining 32 samples, and applies software smoothing (90% previous filtered value + 10% new reading). The page can also indicate when the battery input appears to be disconnected.
 
 **Charging status is not checked.** There is no charging-detection circuit or charging-state measurement in this project, so the display cannot report whether the battery is charging, fully charged, or discharging. It only estimates the battery voltage/level from the A0 reading.
 
 The voltage conversion needs to be calibrated for the exact NodeMCU board and divider being used. **Do not connect a battery directly to A0 without checking the board's input range and using a suitable voltage divider.** Check the voltage with a multimeter before relying on the reading.
 
 This is only an approximate battery indication, not a precision battery gauge.
+
+## 🧰 Arduino IDE setup
+
+These are the settings I recommend starting with for the NodeMCU ESP8266 board used in this project.
+
+1. Install the **ESP8266 board package** in Arduino IDE.
+2. Select **Tools → Board → ESP8266 Boards → NodeMCU 1.0 (ESP-12E Module)**.
+3. Use these Tools menu settings:
+
+| Arduino IDE setting | Selection |
+|---|---|
+| Board | NodeMCU 1.0 (ESP-12E Module) |
+| Upload Speed | 115200 |
+| CPU Frequency | 80 MHz |
+| Crystal Frequency | 26 MHz |
+| Flash Size | 4MB (FS: 2MB OTA: ~1019KB), if this matches the board's flash |
+| lwIP Variant | v2 Lower Memory (IPv4; IPv6 disabled) |
+| Debug Port | Disabled |
+| Debug Level | None |
+| Erase Flash | Only Sketch |
+
+**About FS:** This project stores music on the external microSD card and does not use the ESP8266's internal LittleFS/SPIFFS filesystem. The FS value in the Flash Size menu only reserves part of the ESP8266's onboard flash; it is not the SD-card format. A 4MB flash layout is typical for NodeMCU boards, but check your exact board before selecting it.
+
+**About lwIP / IPv4:** Select **v2 Lower Memory**. In the ESP8266 core this is the IPv4-only lwIP v2 option and uses less RAM than the higher-bandwidth option. If your installed core shows slightly different labels, choose the IPv4 / v2 Lower Memory equivalent.
+
+If uploading at 115200 works reliably, keep it there. A faster upload speed may work on some boards, but is not required.
+
+### Libraries
+
+Install the **ESP8266Audio** library. The other libraries used here (`ESP8266WiFi`, `ESP8266WebServer`, `SPI`, `SD`, and `EEPROM`) are included with the ESP8266 Arduino core.
+
+Open `MP3_player.ino`, select the board and settings above, then upload the sketch.
 
 ## 💾 Preparing the SD card
 
@@ -120,15 +152,6 @@ This is only an approximate battery indication, not a precision battery gauge.
 4. The firmware scans the card for MP3 files.
 
 Use a card interface that is suitable for 3.3 V logic.
-
-## 🧰 Software needed
-
-- Arduino IDE
-- ESP8266 board support package
-- ESP8266Audio library
-- ESP8266 core libraries: ESP8266WiFi, ESP8266WebServer, SPI, SD, and EEPROM
-
-Open `MP3_player.ino`, select the correct NodeMCU ESP8266 board, install the required libraries, and upload the sketch.
 
 ## 📁 Project files
 
