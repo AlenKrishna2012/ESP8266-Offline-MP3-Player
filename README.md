@@ -142,7 +142,7 @@ If uploading at 115200 works reliably, keep it there. A faster upload speed may 
 
 Install the **ESP8266Audio** library. The other libraries used here (`ESP8266WiFi`, `ESP8266WebServer`, `SPI`, `SD`, and `EEPROM`) are included with the ESP8266 Arduino core.
 
-Open `MP3_player.ino`, select the board and settings above, then upload the sketch.
+Download or open [`MP3_player.ino`](MP3_player_firmware/MP3_player.ino), select the board and settings above, then upload the sketch. If setting it up locally, place the file in a sketch folder named `MP3_player` so the folder and main `.ino` filename match.
 
 ## 💾 Preparing the SD card
 
@@ -157,12 +157,12 @@ Use a card interface that is suitable for 3.3 V logic.
 
 ```
 ESP8266-Offline-MP3-Player/
-├── MP3_player_firmware  
-    └── MP3_player.ino
+├── MP3_player_firmware/
+│   └── MP3_player.ino
+├── docs/
+│   └── wiring.md
 ├── README.md
-├── LICENSE
-└── docs/
-    └── wiring.md
+└── LICENSE
 ```
 
 ## ⚠️ Notes
