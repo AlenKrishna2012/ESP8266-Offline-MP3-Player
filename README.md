@@ -1,117 +1,132 @@
 # ESP8266 Offline MP3 Player 🎵
 
-**A standalone ESP8266 MP3 player with a directly wired bare SD-card socket, an offline Wi-Fi web remote, physical button controls, shuffle/repeat modes, and battery monitoring.**
+This is my ESP8266-based offline MP3 player project. I made it using a NodeMCU ESP8266, a microSD card socket, an audio amplifier, and physical buttons.
 
-Turn a NodeMCU ESP8266 into a compact music player. Music is read from a microSD card; the ESP8266 creates its own Wi-Fi access point so a phone can control playback from a browser. **No internet connection, cloud service, or router is required.**
+One thing I wanted was to use a **bare SD-card socket**, wired directly to the ESP8266, instead of depending on a ready-made SD-card module. I also added a **web remote**, so I can control the player from my phone using a browser.
 
-> This repository contains a hobby electronics project. The firmware is reported working on its author's hardware. Board variants, wiring, SD sockets, and library versions can behave differently, so check the wiring and test safely before powering your build.
+The ESP8266 creates its own Wi-Fi network for the remote. It does not need internet or a Wi-Fi router.
 
 ## ✨ Features
 
-- **Bare SD-card socket support:** uses the ESP8266's SPI interface and the Arduino SD library. The design can use a bare microSD socket wired directly to the NodeMCU instead of requiring a prebuilt SD-card module. Use a 3.3 V-compatible socket/card interface and verify the socket pinout.
-- **Offline browser remote:** the ESP8266 hosts its own Wi-Fi access point and serves the player interface locally.
-- **No internet needed:** connect a phone directly to the player's access point and open the local IP address.
-- **MP3 playback from SD:** scans the card for MP3 tracks and plays them through the audio output.
-- **Web controls:** playback, track selection, seek, volume, shuffle, loop mode, SD information, recheck, and MP3 upload.
-- **Physical buttons:** play/pause, previous, next, volume up, and volume down.
-- **Button combinations:** quick simultaneous presses provide extra controls (see below).
-- **Shuffle and repeat:** shuffle, loop off, loop all, and loop one.
-- **Battery indication:** filtered ADC readings, approximate battery percentage, and disconnected indication. The ADC scaling must be calibrated for the actual NodeMCU board and external divider.
-- **Wi-Fi off at startup:** the access point is enabled only when requested using the configured button action.
+- Plays MP3 files stored on a microSD card.
+- Supports a **bare microSD socket** connected directly through SPI.
+- Has an offline web remote that opens in a phone browser.
+- Physical buttons for play/pause, previous, next, and volume.
+- Web controls for playback, track selection, seeking, and volume.
+- Shuffle and repeat modes.
+- Upload MP3 files through the web page.
+- Shows SD-card information and lets me recheck the card.
+- Battery level indication with filtering and a disconnected indication.
+- Wi-Fi is off when the player starts, to avoid keeping the access point running when it is not needed.
 
-## 🌐 Using the offline web remote
+## 🌐 Using the web remote
 
-1. Power on the player. Wi-Fi is off by default.
-2. Use the configured **Next long-press** action to enable the ESP8266 access point.
-3. On your phone, connect to:
-   - **Wi-Fi name:** `ESP-MP3`
-   - **Default password:** `12345678`
-4. Open this address in your browser: **http://192.168.4.1/**
-5. Use the web player to control playback and manage tracks on the SD card.
+1. Turn on the player.
+2. Wi-Fi is off at startup. Hold the **Next** button to turn on the access point.
+3. Connect your phone to the player's Wi-Fi:
+   - **Name:** `ESP-MP3`
+   - **Password:** `12345678`
+4. Open **http://192.168.4.1/** in your browser.
+5. The player page should open, and you can control the music from there.
 
-The web interface is hosted by the ESP8266 itself. Your phone may show “No internet”; that is expected while connected directly to the player.
+Your phone may say that the Wi-Fi network has no internet. That is normal because the ESP8266 is only hosting the local control page.
 
-**Security note:** change the default AP password in the firmware before sharing or deploying the device. This is a local hobby-device control page, not an internet-facing service.
+> The password shown here is the default in my firmware. Change it in the code if you use or share this project.
 
 ## 🎛️ Physical button controls
 
-| Button | Short press | Double press / long press |
-|---|---|---|
-| Play/Pause | Play or pause | Double press resumes the saved position |
-| Previous | Previous track | Double press seeks backward; long press turns Wi-Fi off |
-| Volume − | Decrease volume | Hold to decrease repeatedly |
-| Next | Next track | Double press seeks forward; long press turns Wi-Fi on |
-| Volume + | Increase volume | Hold to increase repeatedly |
+| Button | Action |
+|---|---|
+| Play/Pause | Play or pause |
+| Previous | Previous track |
+| Volume − | Decrease volume |
+| Next | Next track |
+| Volume + | Increase volume |
 
-### Simultaneous button combinations
+Some buttons also have double-press and long-press actions:
 
-| Press together | Action |
+- **Play/Pause:** double press resumes from the saved position.
+- **Previous:** double press seeks backward; hold to turn Wi-Fi off.
+- **Next:** double press seeks forward; hold to turn Wi-Fi on.
+- **Volume − / Volume +:** holding changes the volume repeatedly.
+
+### Button combinations
+
+| Buttons pressed together | Action |
 |---|---|
 | Play/Pause + Next | Toggle shuffle |
-| Play/Pause + Previous | Cycle loop mode |
+| Play/Pause + Previous | Change repeat mode |
 | Volume − + Volume + | Mute / unmute |
 | Previous + Next | Restart current track |
 | Previous + Volume + | Play a random track |
 | Next + Volume − | Play the first track |
 
-The combinations are detected as simultaneous presses; release both buttons before using the same combination again.
+Release both buttons before using a combination again.
 
-## 🔌 Hardware and wiring
+## 🔌 Wiring
 
-### Main connections
+### SD-card socket
 
-| NodeMCU pin | Connection |
+The SD card uses SPI:
+
+| NodeMCU pin | SD socket signal |
 |---|---|
-| D2 | SD-card chip select (CS) |
-| D5 | SD-card SPI clock (SCK) |
-| D6 | SD-card SPI MISO |
-| D7 | SD-card SPI MOSI |
-| RX / GPIO3 | Audio signal output from `AudioOutputI2SNoDAC` to the amplifier input |
-| GND | Common ground |
+| D2 | CS |
+| D5 | SCK |
+| D6 | MISO |
+| D7 | MOSI |
 
-The SD socket also needs the correct 3.3 V supply and ground connections. **Check the exact pinout of your bare socket before wiring it.** Do not assume the physical pin order from a different socket or breakout.
+Connect the socket's power and ground correctly too. I am using a **bare socket**, so check its actual pinout before connecting anything. The socket does not automatically provide level shifting or power regulation.
 
-The firmware uses these physical buttons:
+### Audio
 
-| Function | NodeMCU pin | Electrical press |
+The firmware uses `AudioOutputI2SNoDAC`. The audio signal comes from **RX / GPIO3** and goes to the amplifier input. Connect the grounds together as required by the amplifier.
+
+Do not connect a speaker directly to an ESP8266 GPIO pin.
+
+### Physical buttons
+
+| Button | NodeMCU pin | Connect when pressed |
 |---|---|---|
-| Play/Pause | D1 / GPIO5 | Connect to GND |
-| Previous | D0 / GPIO16 | Connect to 3V3 |
-| Volume − | D3 / GPIO0 | Connect to GND |
-| Next | D4 / GPIO2 | Connect to GND |
-| Volume + | D8 / GPIO15 | Connect to 3V3 |
+| Play/Pause | D1 / GPIO5 | GND |
+| Previous | D0 / GPIO16 | 3V3 |
+| Volume − | D3 / GPIO0 | GND |
+| Next | D4 / GPIO2 | GND |
+| Volume + | D8 / GPIO15 | 3V3 |
 
-**Boot-pin warning:** D3/GPIO0 and D4/GPIO2 must be HIGH during reset; D8/GPIO15 must be LOW during reset. Do not hold these buttons while powering on or resetting. GPIO16 (D0) uses the ESP8266-specific `INPUT_PULLDOWN_16`, not a normal internal pull-up. The firmware also reconfigures D4 and D8 after audio initialization; verify this behaviour on your exact board.
+**Important:** Some of these pins affect the ESP8266 boot mode. D3/GPIO0 and D4/GPIO2 must be HIGH during reset, while D8/GPIO15 must be LOW. Avoid holding these buttons while powering on or resetting the board.
 
-### Audio amplifier
+D0/GPIO16 uses the ESP8266-specific `INPUT_PULLDOWN_16`; it does not have the usual internal pull-up.
 
-The firmware uses `AudioOutputI2SNoDAC`, with its audio signal on RX/GPIO3. Connect this signal and a suitable common ground to the amplifier input according to the amplifier board's documentation. Do not connect a speaker directly to the ESP8266 GPIO.
+More wiring details are in [docs/wiring.md](docs/wiring.md).
 
-### Battery monitoring
+## 🔋 Battery monitoring
 
-Battery monitoring uses A0 and software filtering. **Do not connect a battery directly to A0 based only on the example scale in the sketch.** NodeMCU boards have different A0 input ranges and divider circuits. Verify your board's A0 circuit and design a suitable external divider so the ADC input never exceeds its permitted voltage. Calibrate the firmware reading against a multimeter. Battery percentage is an estimate, not a precision fuel gauge or charging detector.
+The battery reading is taken through A0 and filtered in software to make the displayed value more stable. The page can also indicate when the battery input appears to be disconnected.
 
-For a more detailed pin list, see [docs/wiring.md](docs/wiring.md).
+The voltage conversion needs to be calibrated for the exact NodeMCU board and divider being used. **Do not connect a battery directly to A0 without checking the board's input range and using a suitable voltage divider.** Check the voltage with a multimeter before relying on the reading.
 
-## 🧰 Software requirements
+This is only an approximate battery indication. It is not a charging detector or a precision battery gauge.
+
+## 💾 Preparing the SD card
+
+1. Format the microSD card as FAT16 or FAT32.
+2. Copy your MP3 files to the card.
+3. Insert the card before turning on the player.
+4. The firmware scans the card for MP3 files.
+
+Use a card interface that is suitable for 3.3 V logic.
+
+## 🧰 Software needed
 
 - Arduino IDE
 - ESP8266 board support package
-- ESP8266Audio library (provides `AudioFileSourceSD.h`, `AudioGeneratorMP3.h`, and `AudioOutputI2SNoDAC.h`)
+- ESP8266Audio library
 - ESP8266 core libraries: ESP8266WiFi, ESP8266WebServer, SPI, SD, and EEPROM
 
-Select the NodeMCU ESP8266 board profile that matches your hardware, install the required libraries, open `MP3_player.ino`, and upload it.
+Open `MP3_player.ino`, select the correct NodeMCU ESP8266 board, install the required libraries, and upload the sketch.
 
-## 💾 SD-card preparation
-
-- Format the card as FAT16 or FAT32.
-- Copy MP3 files to the card.
-- Insert the card before powering on the player.
-- The firmware scans for MP3 files and reports SD-card information in the web interface.
-
-Use a card and socket that operate at 3.3 V logic. Some bare sockets expose only the card contacts and need correct external wiring; they do not automatically provide level shifting or power regulation.
-
-## 📁 Repository layout
+## 📁 Project files
 
 ```
 ESP8266-Offline-MP3-Player/
@@ -122,18 +137,14 @@ ESP8266-Offline-MP3-Player/
     └── wiring.md
 ```
 
-## ⚠️ Notes and limitations
+## ⚠️ Notes
 
-- The default access-point password is intentionally documented here; change it before distributing your firmware.
-- Battery voltage scaling depends on the exact NodeMCU board and external divider. Calibrate before relying on low-battery behaviour.
-- Boot-strap pins need their required reset levels; avoid pressing the affected buttons during startup.
-- Audio output and amplifier wiring must be checked against the amplifier module's input requirements.
-- This is a hobby project, not a certified consumer audio or battery-management product.
+- Check the pinout of your own SD socket before wiring it.
+- Check the A0 input range and calibrate the battery reading for your board.
+- Be careful with the ESP8266 boot pins when using the physical buttons.
+- Check your amplifier's input requirements before connecting the audio signal.
+- This is a personal hobby electronics project. Your board or components may need slightly different wiring or settings.
 
 ## 📜 License
 
-Released under the [MIT License](LICENSE). You may use, modify, and distribute the project under the terms of that license; retain the copyright and license notice.
-
----
-
-**Search keywords:** ESP8266 MP3 player, NodeMCU music player, offline MP3 player, bare microSD socket SPI, SD card audio player, ESP8266 web remote, Arduino MP3 player, offline Wi-Fi audio control.
+This project is released under the [MIT License](LICENSE).
